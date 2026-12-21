@@ -2,8 +2,6 @@ numpy
 pandas
 scipy
 scikit-learn
+threadpoolctl
 torch
-tslearn
-lifelines
 matplotlib
-seaborn
