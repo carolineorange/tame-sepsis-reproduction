@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy
+scikit-learn
+torch
+tslearn
+lifelines
+matplotlib
+seaborn

@@ -1,0 +1,13 @@
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+.env
+# MIMIC-III is credentialed data. Never commit it or anything derived from it.
+mimic*/
+*.csv
+*.csv.gz
+*.npy
+*.pth
+*.json
+figures/
