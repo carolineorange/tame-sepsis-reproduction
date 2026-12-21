@@ -13,18 +13,20 @@ A reproduction of [TAME](https://github.com/yinchangchang/TAME) (Yin et al., KDD
 
 **Mortality by cluster** (corrected after the report):
 
-| Cluster | ICU stays | In-hospital mortality |
-|---|---|---|
-| 0 | 15,926 | 20.9% |
-| 1 | 4,661 | 15.2% |
-| 2 | 6,875 | 2.0% |
-| 3 | 32,706 | 7.2% |
+| Cluster | All stays | Mortality | Adult stays | Adult mortality |
+|---|---|---|---|---|
+| 0 | 15,926 | 20.9% | 15,925 | 20.9% |
+| 1 | 4,661 | 15.2% | 4,661 | 15.2% |
+| 2 | 6,875 | 2.0% | 352 | 23.3% |
+| 3 | 32,706 | 7.2% | 31,981 | 7.4% |
 
-Mortality differs significantly across clusters (chi-square = 2738.8, 3 degrees of freedom, p < 0.001).
+**Cluster 2 is about 95% newborns.** The cohort was not limited to adults: 7,249 of the 60,168 stays are under age 16, nearly all of them newborns. That cluster's 2.0% mortality reflects newborn care, not a low-risk adult subphenotype.
+
+Mortality still differs significantly across clusters among adults only (chi-square = 1882.2, 3 degrees of freedom, p < 0.001). The model and clusters were still built with newborns included, so an adult-only version needs retraining.
 
 ### Correction to the original report
 
-The report found no significant mortality difference (p = 0.287). That came from a bug: latent vectors were saved in train, validation, test order but matched to patient IDs in sorted order. The notebook now keeps them aligned, and the table above was recomputed from the original saved latents.
+The report found no significant mortality difference (p = 0.287). That came from a bug: latent vectors were saved in train, validation, test order but matched to patient IDs in sorted order. The notebook now keeps them aligned, and the table above was recomputed from the original saved latents. The report also described the cohort as adult, which was incorrect.
 
 The sepsis and UTI flags were also always empty, because their ICD-9 codes included decimal points and MIMIC-III's do not. This is fixed in the preprocessing notebook, but **the model has not been retrained**, so the results above predate that fix.
 
@@ -33,7 +35,7 @@ The sepsis and UTI flags were also always empty, because their ICD-9 codes inclu
 - The vectors used for clustering are time-averaged model reconstructions, not the encoder's hidden states. They include vitals, labs and SOFA score, so some link with mortality is expected.
 - The reconstruction metrics also count values that were filled in before training. No observed values were held out, so they do not directly measure imputation accuracy.
 - The training code does not pass time steps to the model, so the time-aware attention layer is defined but not used.
-- We used all ICU patients instead of a sepsis cohort, and k-means instead of dynamic time warping, which was too expensive at this scale.
+- We used all ICU patients, including newborns, instead of a sepsis cohort, and k-means instead of dynamic time warping, which was too expensive at this scale.
 
 ## Who did what
 
