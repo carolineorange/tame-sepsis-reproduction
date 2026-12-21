@@ -5,22 +5,35 @@ A reproduction of [TAME](https://github.com/yinchangchang/TAME) (Yin et al., KDD
 ## Notebooks
 
 1. `01_preprocessing.ipynb`: extracts first-24-hour vitals, labs, SOFA scores, medications and diagnoses from MIMIC-III
-2. `02_tame_model.ipynb`: BiLSTM encoder with time-aware attention, imputation evaluation and k-means clustering
+2. `02_tame_model.ipynb`: BiLSTM autoencoder, reconstruction evaluation and k-means clustering
 
 ## Results
 
-From the team's final report:
+**Reconstruction** (from the team's final report): test MSE 0.2576 and RMSE 0.5076, a 64.61% improvement over a mean baseline, across 60,168 ICU stays and 32 features.
 
-- Test MSE 0.2576 and RMSE 0.5076, a 64.61% improvement over mean imputation
-- 60,168 ICU stays and 32 features
-- Mortality did not differ significantly across the four clusters (p = 0.287), unlike in the original paper
+**Mortality by cluster** (corrected after the report):
 
-Two choices differ from the original: we used all ICU patients instead of a sepsis cohort, and k-means instead of dynamic time warping, which was too expensive at this scale.
+| Cluster | ICU stays | In-hospital mortality |
+|---|---|---|
+| 0 | 15,926 | 20.9% |
+| 1 | 4,661 | 15.2% |
+| 2 | 6,875 | 2.0% |
+| 3 | 32,706 | 7.2% |
 
-## Known issues
+Mortality differs significantly across clusters (chi-square = 2738.8, 3 degrees of freedom, p < 0.001).
 
-- **Cluster and patient IDs are misaligned.** Latent vectors are saved in train, validation, test order, but the characterization step pairs them with IDs in sorted order. The reported mortality comparison and cluster profiles should be rerun before anyone relies on them. The imputation results are not affected.
-- **Some diagnosis flags are empty.** The sepsis and UTI codes are written with decimal points, while MIMIC-III stores ICD-9 codes without them, so those two features match no admissions.
+### Correction to the original report
+
+The report found no significant mortality difference (p = 0.287). That came from a bug: latent vectors were saved in train, validation, test order but matched to patient IDs in sorted order. The notebook now keeps them aligned, and the table above was recomputed from the original saved latents.
+
+The sepsis and UTI flags were also always empty, because their ICD-9 codes included decimal points and MIMIC-III's do not. This is fixed in the preprocessing notebook, but **the model has not been retrained**, so the results above predate that fix.
+
+## Limitations
+
+- The vectors used for clustering are time-averaged model reconstructions, not the encoder's hidden states. They include vitals, labs and SOFA score, so some link with mortality is expected.
+- The reconstruction metrics also count values that were filled in before training. No observed values were held out, so they do not directly measure imputation accuracy.
+- The training code does not pass time steps to the model, so the time-aware attention layer is defined but not used.
+- We used all ICU patients instead of a sepsis cohort, and k-means instead of dynamic time warping, which was too expensive at this scale.
 
 ## Who did what
 
