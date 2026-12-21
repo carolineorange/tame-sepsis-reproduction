@@ -9,16 +9,16 @@ A reproduction of [TAME](https://github.com/yinchangchang/TAME) (Yin et al., KDD
 
 ## Results
 
-**Reconstruction** (from the team's final report): test MSE 0.2576 and RMSE 0.5076, a 64.61% improvement over a mean baseline, across 60,168 ICU stays and 32 features.
+**Reconstruction** (from the team's final report): test MSE 0.2576 and RMSE 0.5076, a 64.61% lower MSE (40.5% lower RMSE) than a mean baseline, across 60,168 ICU stays and 32 features.
 
 **Mortality by cluster** (corrected after the report):
 
-| Cluster | All stays | Mortality | Adult stays | Adult mortality |
-|---|---|---|---|---|
-| 0 | 15,926 | 20.9% | 15,925 | 20.9% |
-| 1 | 4,661 | 15.2% | 4,661 | 15.2% |
-| 2 | 6,875 | 2.0% | 352 | 23.3% |
-| 3 | 32,706 | 7.2% | 31,981 | 7.4% |
+| Cluster | ICU stays | Mortality, all ages | Mortality, adults only |
+|---|---|---|---|
+| 0 | 15,926 | 20.9% | 20.9% |
+| 1 | 4,661 | 15.2% | 15.2% |
+| 2 | 6,875 | 2.0% | 23.3% |
+| 3 | 32,706 | 7.2% | 7.4% |
 
 **Cluster 2 is about 95% newborns.** The cohort was not limited to adults: 7,249 of the 60,168 stays are under age 16, nearly all of them newborns. That cluster's 2.0% mortality reflects newborn care, not a low-risk adult subphenotype.
 
@@ -39,7 +39,7 @@ The sepsis and UTI flags were also always empty, because their ICD-9 codes inclu
 
 ## Who did what
 
-Caroline led MIMIC-III preprocessing, SOFA scoring, clustering analysis and visualizations. Theophilus built the TAME model, normalization and missing-data handling, and the training pipeline. Both worked on evaluation and the final report.
+Caroline led MIMIC-III preprocessing, SOFA scoring, clustering analysis and visualizations. Theophilus built the TAME model, the preprocessing API, normalization and missing-data handling, and the training pipeline. Both worked on evaluation and the final report.
 
 ## Data access
 
